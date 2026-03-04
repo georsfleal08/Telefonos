@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SISTEMA GEORS | FAMILY LINK PRO</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --danger: #ff4b2b;
+            --success: #34a853;
+            --glass: rgba(255, 255, 255, 0.07);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: radial-gradient(circle at top, #1e293b, #0f172a);
+            color: white;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 20px;
+            box-sizing: border-box;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+        }
+
+        .header { text-align: center; margin-bottom: 20px; }
+        .logo { font-size: 2.5rem; filter: drop-shadow(0 0 10px var(--primary)); }
+        h1 { font-size: 0.8rem; letter-spacing: 4px; color: var(--primary); margin: 5px 0; text-transform: uppercase; }
+
+        /* Formulario de Registro */
+        .form-card {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            color: white;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .btn-save {
+            width: 100%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            color: #0f172a;
+            font-weight: 900;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-size: 0.75rem;
+        }
+
+        /* Tarjeta de Cliente con Funciones Family Link */
+        .client-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .client-name { font-weight: 800; font-size: 0.95rem; display: block; }
+        .client-info { font-size: 0.7rem; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+
+        /* Grid de Botones */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .btn-cmd {
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: white;
+            cursor: pointer;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-panel { background: #4285F4; }  /* Azul Family Link */
+        .btn-track { background: #34A853; }  /* Verde Rastrear */
+        .btn-add-fl { background: #FBBC05; color: #000; } /* Amarillo Añadir */
+        .btn-lock { background: #EA4335; }   /* Rojo Bloquear */
+
+        .del-btn { 
+            background: none; border: none; color: var(--danger); 
+            font-size: 0.6rem; cursor: pointer; float: right; opacity: 0.5;
+        }
+
+        .footer { margin-top: 30px; text-align: center; }
+        .brand { display: block; font-size: 1.2rem; color: var(--primary); font-weight: 900; margin-top: 5px; }
+    </style>
+</head>
+<body onload="render()">
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">📡</div>
+            <h1>Control de Unidades</h1>
+        </div>
+
+        <div class="form-card">
+            <input type="text" id="n" placeholder="Nombre del Cliente">
+            <input type="text" id="m" placeholder="Modelo del Android">
+            <input type="text" id="u" placeholder="Dirección / Punto GPS">
+            <button class="btn-save" onclick="save()">Vincular Dispositivo</button>
+        </div>
+
+        <div id="clientList"></div>
+
+        <div class="footer">
+            <div style="font-size: 0.6rem; opacity: 0.4; letter-spacing: 2px;">GESTIÓN REMOTA</div>
+            <span class="brand">GEORS LEAL</span>
+        </div>
+    </div>
+
+    <script>
+        function save() {
+            const name = document.getElementById('n').value;
+            const model = document.getElementById('m').value;
+            const addr = document.getElementById('u').value;
+            if(!name || !model || !addr) return alert("Completa los campos");
+
+            const db = JSON.parse(localStorage.getItem('geors_family_db')) || [];
+            db.unshift({ id: Date.now(), name, model, addr });
+            localStorage.setItem('geors_family_db', JSON.stringify(db));
+            
+            document.getElementById('n').value = '';
+            document.getElementById('m').value = '';
+            document.getElementById('u').value = '';
+            render();
+        }
+
+        function remove(id) {
+            let db = JSON.parse(localStorage.getItem('geors_family_db'));
+            db = db.filter(i => i.id !== id);
+            localStorage.setItem('geors_family_db', JSON.stringify(db));
+            render();
+        }
+
+        function render() {
+            const container = document.getElementById('clientList');
+            const db = JSON.parse(localStorage.getItem('geors_family_db')) || [];
+            container.innerHTML = db.length ? '' : '<p style="text-align:center; opacity:0.3; font-size:0.75rem;">Sin unidades vinculadas</p>';
+            
+            db.forEach(item => {
+                container.innerHTML += `
+                    <div class="client-card">
+                        <button class="del-btn" onclick="remove(${item.id})">ELIMINAR</button>
+                        <span class="client-name">${item.name}</span>
+                        <div class="client-info">${item.model} • ${item.addr}</div>
+                        
+                        <div class="actions-grid">
+                            <button class="btn-cmd btn-panel" onclick="window.open('https://familylink.google.com/')">Panel Family</button>
+                            <button class="btn-cmd btn-track" onclick="window.open('https://www.google.com/android/find')">Rastrear</button>
+                            <button class="btn-cmd btn-add-fl" onclick="window.open('https://familylink.google.com/onboarding/welcome')">Añadir Kid</button>
+                            <button class="btn-cmd btn-lock" onclick="window.open('https://myaccount.google.com/device-activity')">Bloqueo Pro</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
